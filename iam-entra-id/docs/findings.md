@@ -9,6 +9,7 @@ Things I found while building and testing the tenant, beyond what the lab guide 
 | 3 | The portal flags Helpdesk Administrator as a **high privileged** role | A role that can reset passwords can take over accounts, so a standing assignment is a risk | Kept the assignment for the test; moving it to an eligible (just-in-time) assignment in PIM is planned for the P2 stage | `05-helpdesk-role.png` |
 | 4 | Entra Password Protection rejected a common password at first sign-in (error 120018) | Shows the global banned password list works on Entra ID Free and can't be turned off | Set a long passphrase instead | Not captured (password screen) |
 | 5 | Web sign-in picked up the wrong cached account (from another organization's tenant), which signed in but had no access | Example of authentication succeeding while authorization fails | Used separate InPrivate windows per account; ran all admin work as the dedicated admin account so audit logs show a clear actor | — |
+| 6 | A user with Microsoft Authenticator registered signed in with a password only, from a new mobile IP and device after 4 failed attempts; MFA was not prompted (Security Defaults) | A guessed password alone gave full access to the account | Revoked sessions and reset the password; recommended a Conditional Access policy requiring MFA for all users | `05h`, `05i`, [incident report](incident-001-suspicious-signin.md) |
 
 ## Lessons
 

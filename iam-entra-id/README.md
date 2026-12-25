@@ -2,7 +2,7 @@
 
 The cloud continuation of my [Active Directory lab](../iam-active-directory/): the same employees and departments, now in a Microsoft Entra ID tenant. I secured admin access, provisioned users and groups with Microsoft Graph PowerShell, assigned an admin role under least privilege, and tested each control as a non-admin user.
 
-**Status:** stages 1–2 complete (12/2026). Next: MFA, Conditional Access, SAML SSO and PIM on an Entra ID P2 trial.
+**Status:** stages 1–2 complete, plus a simulated suspicious sign-in investigation (12/2026). Next: MFA, Conditional Access, SAML SSO and PIM on an Entra ID P2 trial.
 
 ## Skills demonstrated
 
@@ -15,6 +15,7 @@ The cloud continuation of my [Active Directory lab](../iam-active-directory/): t
 | Control testing | Signed in as the help desk user: password reset allowed, user creation denied, guest invitation denied |
 | Hardening | Found guest invitations open to everyone (tenant default) and restricted them to admin roles |
 | Audit | Traced the role assignment in the audit log: actor, target user, role, time |
+| Incident response (simulated) | Investigated password guessing and a single-factor sign-in in sign-in and audit logs, contained it (revoke sessions, password reset) and wrote an incident report |
 
 ## Tenant setup
 
@@ -80,8 +81,23 @@ During the test, David could still invite external users. The tenant default was
 ![After](screenshots/05f-guest-invite-restricted.png)
 ![Invite denied](screenshots/05g-helpdesk-invite-denied.png)
 
+### 7. Suspicious sign-in investigation (simulated)
+I simulated password guessing against a test user from a second laptop on a mobile network: 4 wrong passwords, then the correct one. Then, as the analyst, I traced it in the logs, decided it was a confirmed compromise, contained it and verified the containment from the attacker's side.
+
+| Finding | Detail |
+|---|---|
+| Detection | 4 failures (error 50126) and a success from a new mobile IP, ISP and city, linked by one Correlation ID |
+| Key gap | Single-factor sign-in: MFA was not prompted, although the user had Authenticator registered (Security Defaults) |
+| Scope | No other accounts from that IP; no persistence in the audit logs |
+| Containment | Sessions revoked, password reset, old session and password tested as rejected |
+
+Full report: [docs/incident-001-suspicious-signin.md](docs/incident-001-suspicious-signin.md)
+
+![Sign-in failures](screenshots/05h-signin-failures.png)
+![Containment](screenshots/05j-containment-audit.png)
+
 ## Findings
-See [docs/findings.md](docs/findings.md): open guest invitations, UI vs back-end enforcement, Helpdesk Administrator as a high-privileged role, and Entra Password Protection.
+See [docs/findings.md](docs/findings.md): open guest invitations, UI vs back-end enforcement, Helpdesk Administrator as a high-privileged role, Entra Password Protection, and MFA not enforced by Security Defaults.
 
 ## Next stages
 | Stage | Topic |
